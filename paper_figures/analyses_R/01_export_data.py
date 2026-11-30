@@ -1,4 +1,4 @@
-"""Write the data files the collaborators' Analyses.R reads, from the published Hub datasets.
+"""Write the data files Analyses.R (by Alessandro Bogani, github.com/aleBogani) reads, from the published Hub datasets.
 
   dataEmail_Long.csv, dataImage_Long.csv                    clean_long configs, unchanged
   dataEmail_Wide.csv, dataImage_Wide.csv                    clean_wide configs, unchanged

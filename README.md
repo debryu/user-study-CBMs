@@ -158,7 +158,8 @@ issues in the raw emails export.
 [`paper_figures/`](paper_figures/README.md) rebuilds every figure and statistical test in the
 paper from the published datasets above, with no local data. It holds two code bases that give the
 same results: one folder per figure (Python for data and plots, R for the statistics), and the
-co-authors' complete R analysis, `analyses_R/Analyses.R`, unchanged. **The paper's statistics
+complete R analysis by Alessandro Bogani
+([@aleBogani](https://github.com/aleBogani)), `analyses_R/Analyses.R`, unchanged. **The paper's statistics
 come from R**, with **lme4 1.1-35.5** and **emmeans 1.10.4**; Python recomputes every result that
 is not from a mixed model as a check. Use these package versions: several models are singular
 fits, and with lme4 2.x their standard errors, and hence some P values, differ in the third

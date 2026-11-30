@@ -10,9 +10,9 @@ There are two R code bases, and they give the same results:
 | | what | language |
 |---|---|---|
 | `fig_*/`, `sm_*/` | one folder per figure or SM table: data export, statistics, plot | Python + R |
-| `analyses_R/` | the collaborators' complete analysis script, `Analyses.R`, unchanged, plus the sensitivity power analyses | R |
+| `analyses_R/` | the complete analysis script by Alessandro Bogani ([@aleBogani](https://github.com/aleBogani)), `Analyses.R`, unchanged, plus his sensitivity power analyses | R |
 
-`analyses_R/Analyses.R` is the analysis the co-authors ran for the paper. It also covers what the
+`analyses_R/Analyses.R`, written by Alessandro Bogani, is the analysis the paper's statistics come from. It also covers what the
 figure folders do not: sample characteristics, confidence (ordinal mixed models) and trust
 (Kruskal-Wallis). The figure folders re-implement its models one by one (same formulas, contrasts,
 optimizers and corrections) and add the analyses introduced in the revision (agreement with the
@@ -53,7 +53,11 @@ The plots read their numbers from `results/`, never from values typed into the c
 - `glmer_retry.R`: retries a GLMM fit that stops with an error (see below).
 - `style.py`: Nature Portfolio sizes (183 mm wide, 5-7 pt text), arm colours, P value format.
 
-## The collaborators' analysis (`analyses_R/`)
+## The analysis by Alessandro Bogani (`analyses_R/`)
+
+The R scripts in this folder are by Alessandro Bogani
+([@aleBogani](https://github.com/aleBogani)) and are included unchanged; see
+[`AUTHORS.md`](../AUTHORS.md).
 
 ```bash
 uv run python paper_figures/analyses_R/01_export_data.py     # the CSVs Analyses.R reads, from the Hub

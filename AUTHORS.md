@@ -28,14 +28,24 @@ target sample size.
 - `PowerAnalysis_ExpMail_ThreeWayInteraction.R`
 - `Results_SampleSize_WithNone_340.RData`, `dataLongComplete.xlsx`
 
-The R analysis scripts distributed with the participant data on Google Drive
-(`Analyses_Final.R`) are also his. They are not tracked here.
+**`paper_figures/analyses_R/`**: the statistical analysis of the paper. Every
+statistic the paper reports comes from his R scripts, included here unchanged.
+
+- `Analyses.R`, the complete analysis of both studies: sample characteristics,
+  mixed-effects models of accuracy, agreement and interventions, trial-type
+  comparisons, the perfect-user benchmark, confidence and trust
+- `SensitivityPowerAnalysis_Email.R`, `SensitivityPowerAnalysis_Image.R`, the
+  sensitivity power analyses
+
+The model specifications in the figure folders of `paper_figures/` follow his
+scripts, which they re-implement one test at a time.
 
 ### Nicola Debole ([@debryu](https://github.com/debryu))
 
 **`cub/`** and **`emails/`**: the modelling pipelines, the HuggingFace
 publishing scripts, and the participant-data preparation and verification
-scripts. Repository assembly and packaging.
+scripts. The figure folders of **`paper_figures/`** (data export, plots, and the
+Python checks of the R results). Repository assembly and packaging.
 
 ## Datasets
 

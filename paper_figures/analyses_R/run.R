@@ -1,4 +1,4 @@
-# Run the collaborators' Analyses.R outside RStudio, unchanged except for its set-up block.
+# Run Analyses.R (by Alessandro Bogani, github.com/aleBogani) outside RStudio, unchanged except for its set-up block.
 #
 # Analyses.R installs and loads its packages and sets the working directory with rstudioapi; here
 # the packages are loaded directly and the working directory is this folder. rio::import is
