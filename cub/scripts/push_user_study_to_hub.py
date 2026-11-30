@@ -12,7 +12,7 @@ Reads the three official exports straight from Drive's user_study_results_cub/
   (dataLongClean.csv, 3420 rows).
 
 The clean configs are what the paper analyses: 342 CUB + 363 emails = 705
-participants, 3420 + 3539 = 6959 observations.
+participants, 3420 + 3552 = 6972 observations.
 
 All three use dataComplete_CorrectLabelsCondition.csv's *public* condition
 labels (NoSupport / LabelOnly / NonInteractiveConcepts / InteractiveConcepts),
@@ -25,6 +25,13 @@ Every config gains a TestSampleIdx column derived from the stimulus filename
 split -- see NWeak/cub-mirror. Wide configs get one per stimulus slot
 (StimX_TestSampleIdx, inserted right after StimX_StimID); the long config gets
 a single TestSampleIdx after StimID.
+
+FeatureN_GT is CUB's own species-level annotation of the six concepts (from
+class_attr_data_10, constant within a species): Le Conte's sparrow has
+concepts 1-3 and not 4-6, Savannah sparrow the reverse. This is the ground
+truth the paper uses. The exports' FeatureN_GT instead holds our own per-image
+check of the 20 stimuli, which the paper does not use; it is kept as
+FeatureN_GT_PerImage, right after FeatureN_GT.
 
 Requires being logged in first: `uv run huggingface-cli login` (or set HF_TOKEN).
 
@@ -87,6 +94,12 @@ trust questionnaire. Three configs:
   means no stimulus was shown at that position.
 - `FeatureN_GT` / `FeatureN_Detected` / `FeatureN_Clicks`: per-concept ground
   truth, model activation, and how many times the participant clicked it.
+  `FeatureN_GT` is CUB's species-level annotation (constant within a species:
+  Le Conte's sparrow has concepts 1-3 and not 4-6, Savannah sparrow the
+  reverse), which is the ground truth the paper uses.
+- `FeatureN_GT_PerImage`: our own per-image check of the same concepts on the
+  20 stimuli. Not used in the paper; it differs from `FeatureN_GT` where a
+  concept is not visible as the species annotation implies.
 
 ```python
 from datasets import load_dataset
@@ -102,17 +115,13 @@ Participant IDs are sequential integers; no identifying information is present.
 
 **This dataset is our own work, (c) 2026 the authors, released under
 CC-BY-4.0.** That covers every participant response, our model's outputs, the
-experimental design, *and* the concept ground truth.
+experimental design, and the per-image concept check in
+`FeatureN_GT_PerImage`.
 
-The six concepts are **not** CUB's official attributes. We defined them for
-this study (warm-coloured eyebrow, warm-coloured chest, plain sides, crested
-head, white throat, striped chest) and annotated the stimuli ourselves;
-`FeatureN_GT` reproduces CUB's own 112 attributes in 0 of 3420 rows, because it
-is not derived from them.
-
-CUB-200-2011 contributes only two things here: the stimulus images, which are
-*referenced* by `StimID`/`TestSampleIdx` but not included, and the species
-label in `CorrectAnswer`. For the images and CUB's official annotations see
+CUB-200-2011 contributes three things here: the stimulus images, which are
+*referenced* by `StimID`/`TestSampleIdx` but not included, the species label in
+`CorrectAnswer`, and the species-level concept values in `FeatureN_GT` (six of
+CUB's 112 attributes, relabelled for participants). For the images and CUB's official annotations see
 [`NWeak/cub-mirror`](https://huggingface.co/datasets/NWeak/cub-mirror), which
 stays under CUB's non-commercial research-use terms (Wah et al., 2011) because
 we do not own them.
@@ -166,6 +175,23 @@ def add_sample_idx(df: pd.DataFrame) -> pd.DataFrame:
     return df[order]
 
 
+SPECIES = {0: 0, 1: 1, "Le Conte": 0, "Savannah": 1}  # CorrectAnswer -> 0 Le Conte's, 1 Savannah
+
+
+def species_gt(df: pd.DataFrame) -> pd.DataFrame:
+    """FeatureN_GT -> FeatureN_GT_PerImage, and FeatureN_GT := CUB's species-level value."""
+    prefixes = [""] if "Feature1_GT" in df.columns else [f"Stim{i}_" for i in range(1, N_STIMULI + 1)]
+    df = df.copy()
+    for pre in prefixes:
+        species = df[f"{pre}CorrectAnswer"].map(SPECIES)
+        assert species.notna().sum() == df[f"{pre}CorrectAnswer"].notna().sum()
+        for i in range(1, 7):
+            col = f"{pre}Feature{i}_GT"
+            df.insert(df.columns.get_loc(col) + 1, f"{col}_PerImage", df[col])
+            df[col] = (1 - species if i <= 3 else species).astype("Int64")
+    return df
+
+
 def load_config(path: Path, config_name: str) -> pd.DataFrame:
     # Default NA handling (not keep_default_na=False): these exports already use
     # "NoSupport" rather than the literal string "None", so blank cells can
@@ -179,7 +205,7 @@ def load_config(path: Path, config_name: str) -> pd.DataFrame:
             print(f"  dropped {(~started).sum()} row(s) with no data beyond ID: {sorted(df.loc[~started, 'ID'])}")
             df = df[started].reset_index(drop=True)
 
-    return add_sample_idx(df)
+    return species_gt(add_sample_idx(df))
 
 
 def main() -> None:
@@ -209,6 +235,9 @@ def main() -> None:
     card = DatasetCard.load(args.repo_id, repo_type="dataset")
     card.data.license = "cc-by-4.0"
     card.data["tags"] = ["concept-bottleneck-models", "cub-200-2011", "user-study"]
+    # push_to_hub() keeps the feature lists of configs that already exist, so after a schema change
+    # dataset_info goes stale and load_dataset() fails on the cast; the parquet files carry the schema.
+    card.data.pop("dataset_info", None)
     card.text = CARD_BODY_TEMPLATE.format(
         repo_id=args.repo_id,
         n_full=len(tables["full"]),

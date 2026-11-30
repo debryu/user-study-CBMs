@@ -66,12 +66,15 @@ cub_long     = load_dataset("NWeak/CBM-user-study-cub",    "clean_long", split="
 
 emails       = load_dataset("NWeak/CBM-user-study-emails", "full",       split="test")  # 417
 emails_clean = load_dataset("NWeak/CBM-user-study-emails", "clean_wide", split="test")  # 363
-emails_long  = load_dataset("NWeak/CBM-user-study-emails", "clean_long", split="test")  # 3,539
+emails_long  = load_dataset("NWeak/CBM-user-study-emails", "clean_long", split="test")  # 3,552
 ```
 
 **The paper analyses the `clean_wide` and `clean_long` configs**, which give
-the reported totals of 705 participants (342 + 363) and 6,959 observations
-(3,420 + 3,539). The `full` configs keep every participant who started.
+705 participants (342 + 363) and 6,972 observations (3,420 + 3,552). The
+emails `clean_long` applies the paper's two item corrections (email 268 kept
+only in NS and LO; email 751 dropped in LO and its model answer corrected
+elsewhere); before these, it had 3,539 rows, which gave the 6,959 observations
+quoted in arXiv v1. The `full` configs keep every participant who started.
 
 One row per participant (or, for `clean_long`, one row per
 participant-stimulus). For each of 10 stimuli it records the stimulus shown,
@@ -150,6 +153,19 @@ the exclusion counts and verification procedure, and
 [`emails/DATASET_NOTES.md`](emails/DATASET_NOTES.md) for two known data-entry
 issues in the raw emails export.
 
+## Reproducing the paper's figures and statistics
+
+[`paper_figures/`](paper_figures/README.md) rebuilds every figure and statistical test in the
+paper from the published datasets above, with no local data. It holds two code bases that give the
+same results: one folder per figure (Python for data and plots, R for the statistics), and the
+co-authors' complete R analysis, `analyses_R/Analyses.R`, unchanged. **The paper's statistics
+come from R**, with **lme4 1.1-35.5** and **emmeans 1.10.4**; Python recomputes every result that
+is not from a mixed model as a check. Use these package versions: several models are singular
+fits, and with lme4 2.x their standard errors, and hence some P values, differ in the third
+decimal (for example .382 instead of .393). See
+[`paper_figures/README.md`](paper_figures/README.md) for why, and for how to install these
+versions.
+
 ## Repository layout
 
 ```
@@ -162,6 +178,7 @@ cub/                  # experiment 1: bird species identification
 emails/               # experiment 2: phishing detection, same structure
 sosci_templates/      # SoSci Survey exports + stimuli, for re-running the studies
 power_analysis/       # pre-registration power analysis (R)
+paper_figures/        # the paper's figures and statistics (Python + R)
 pyproject.toml        # one shared uv environment for everything
 ```
 
@@ -224,13 +241,16 @@ Redistributed under Caltech's non-commercial research-use terms, in
 `NWeak/cub-mirror` only.
 
 Our contribution is the CLIP encoding, the concept and label predictors, the
-participant responses, **and the six concepts themselves**. The CUB study does
-not use CUB's official 112 attributes: we defined six concepts for it
-(warm-coloured eyebrow, warm-coloured chest, plain sides, crested head, white
-throat, striped chest) and annotated the stimuli by hand. So
-`NWeak/CBM-user-study-cub` is our own work throughout, under CC-BY-4.0. CUB
-contributes only the stimulus images, which it references rather than
-includes, and the species label in `CorrectAnswer`.
+participant responses, and a per-image check of the six concepts on the 20
+stimuli. The six concepts (warm-coloured eyebrow, warm-coloured chest, plain
+sides, crested head, white throat, striped chest) are six of CUB's 112
+attributes, relabelled for participants. In `NWeak/CBM-user-study-cub`,
+`FeatureN_GT` is CUB's species-level value of each concept, the ground truth
+the paper uses, and `FeatureN_GT_PerImage` is our per-image check, which the
+paper does not use. The participant data are released under CC-BY-4.0; CUB
+contributes the stimulus images, which it references rather than includes,
+the species label in `CorrectAnswer`, and the species-level concept values in
+`FeatureN_GT`.
 
 ## Citation
 

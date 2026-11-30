@@ -1,0 +1,4 @@
+# participant-level data written by 01_export_data.py, and R outputs
+*.csv
+*.RData
+Analyses_output.txt

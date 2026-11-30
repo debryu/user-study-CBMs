@@ -1,0 +1,18 @@
+# R side of paper_figures (statistics), pinned to the collaborators' versions: lme4 1.1-35.5 and
+# emmeans 1.10.4. With lme4 2.x the singular fits (e.g. inappropriate agreement) get different
+# standard errors, so P values differ in the third decimal (e.g. .382 instead of .393).
+#
+# conda-forge's prebuilt r-lme4 1.1_35.5 crashes with the Matrix it pulls in, so lme4 and emmeans
+# are built from the CRAN archive inside the environment (hence the compilers):
+#   conda env create --solver=libmamba -f paper_figures/environment-r.yml
+#   conda activate usty-r-lme4-1.1
+#   R CMD INSTALL https://cran.r-project.org/src/contrib/Archive/lme4/lme4_1.1-35.5.tar.gz   (download first)
+#   R CMD INSTALL https://cran.r-project.org/src/contrib/Archive/emmeans/emmeans_1.10.4.tar.gz
+# Reference (netlib) BLAS as in CRAN R; even so this lme4 build sometimes stops a fit with
+# "Downdated VtV is not positive definite", hence common/glmer_retry.R.
+name: usty-r-lme4-1.1
+channels: [conda-forge]
+dependencies: [r-base=4.4.3, r-matrix=1.7_2, r-nlme, r-lattice, r-dplyr, r-tibble, r-readr,
+               r-rcppeigen, r-nloptr, r-minqa, r-boot, r-mass, r-estimability, r-mvtnorm,
+               r-numderiv, "libblas=*=*netlib", "liblapack=*=*netlib", gxx_linux-64,
+               gfortran_linux-64, make]
