@@ -13,8 +13,8 @@ All in `emails/temp/User Study/` (gitignored, not tracked):
 |---|---|---|---|
 | `dataComplete.csv` | 417 | 1 row / participant | Raw/internal export (internal condition codenames) |
 | `dataComplete_CorrectLabelsCondition.csv` | 417 | 1 row / participant | **"full"** — same data, public condition labels |
-| `dataWideClean.csv` | 363 | 1 row / participant | **"clean_wide"** — filtered + derived columns |
-| `dataLongClean.csv` | 3539 | 1 row / participant-stimulus | **"clean_long"** — same 363 participants, melted, main 10 stimuli only |
+| `dataWideClean.csv` | 363 | 1 row / participant | source of **"clean_wide"** — filtered + derived columns (268/751 corrections applied on top, see below) |
+| `dataLongClean.csv` | 3539 | 1 row / participant-stimulus | source of **"clean_long"** — same 363 participants, melted, main 10 stimuli only (3552 rows after the 268/751 corrections, see below) |
 
 ## What was verified
 
@@ -85,14 +85,20 @@ All of the above is automated and repeatable via
 
 ## Published to HuggingFace
 
-`NWeak/CBM-user-study-emails` (private), three configs, pushed via
+`NWeak/CBM-user-study-emails` (public), three configs, pushed via
 `scripts/push_participant_responses_to_hub.py`:
 
 | Config | Source file | Rows |
 |---|---|---|
 | `full` | `dataComplete_CorrectLabelsCondition.csv` | 417 |
-| `clean_wide` | `dataWideClean.csv` | 363 |
-| `clean_long` | `dataLongClean.csv` | 3539 |
+| `clean_wide` | `dataWideClean.csv` + `scripts/build_clean_wide.py` | 363 |
+| `clean_long` | `dataLongClean.csv` + `scripts/build_clean_long.py` | 3552 |
+
+`clean_long` and `clean_wide` apply the paper's two item corrections to the Drive
+files (email 268 kept only in NoSupport and LabelOnly; email 751 dropped in
+LabelOnly and its `ModelAnswer` corrected elsewhere). `dataLongClean.csv` itself
+has 3539 rows: 46 NoSupport/LabelOnly trials of 268 are added back, 33 LabelOnly
+trials of 751 are dropped.
 
 ```python
 from datasets import load_dataset
