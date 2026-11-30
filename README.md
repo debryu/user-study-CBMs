@@ -6,7 +6,7 @@ Official repository for the paper:
 
 Alessandro Bogani, Nicola Debole, Emanuele Marconato, Andrea Pugnana, Katya Tentori, Andrea Passerini
 
-> We present two large-scale user studies (N participants = 705, N observations = 6,959) investigating how concept-based explanations and user interventions on model concepts affect human-AI team performance across two binary classification tasks.
+> Concept Bottleneck Models (CBMs) are interpretable neural networks that predict from human-understandable concepts, allowing users to inspect and intervene on them. Whether this enables effective human–AI collaboration remains largely untested. In two studies (N = 705) on email and bird-image classification, we disentangle the effects of AI support, concept explanations and concept interventions. Users' interventions significantly improve model accuracy. However, CBM support improves users' accuracy only relative to unaided performance, with no significant advantage over label-only support. Users who can intervene on concepts tend to accept incorrect predictions resulting from their own interventions, particularly when an intervention leaves a misclassification unresolved or introduces one. These findings show that improving the model and improving the human are distinct goals of human–AI collaboration, and motivate approaches designed to promote appropriate reliance on CBM predictions.
 
 This repository contains the code for both experiments: bird species identification (CUB) and phishing email detection. It also provides access to all the datasets collected and used in the studies, including participants' responses.
 
