@@ -1,48 +1,34 @@
 # Are Concept Bottleneck Models Effective as Decision-Support Systems?
 
-Official repository for the paper
-**[Are Concept Bottleneck Models Effective as Decision-Support Systems?](https://arxiv.org/abs/2608.25581)**
-(arXiv:2608.25581).
+Official repository for the paper:
 
-Alessandro Bogani, Nicola Debole, Emanuele Marconato, Andrea Pugnana,
-Katya Tentori, Andrea Passerini
+**[Are Concept Bottleneck Models Effective as Decision-Support Systems?](https://arxiv.org/abs/2608.25581)** (arXiv:2608.25581).
 
-> We present two large-scale user studies (N participants = 705,
-> N observations = 6,959) evaluating how concept-based explanations and user
-> interventions on the model's concepts affect the performance of the human-AI
-> team in two distinct binary classification tasks.
+Alessandro Bogani, Nicola Debole, Emanuele Marconato, Andrea Pugnana, Katya Tentori, Andrea Passerini
 
-This repo contains the code for both experiments (**CUB**, bird species
-identification, and **emails**, phishing detection) and the links to every
-dataset they produced, including the human participant responses.
+> We present two large-scale user studies (N participants = 705, N observations = 6,959) investigating how concept-based explanations and user interventions on model concepts affect human-AI team performance across two binary classification tasks.
+
+This repository contains the code for both experiments: bird species identification (CUB) and phishing email detection. It also provides access to all the datasets collected and used in the studies, including participants' responses.
 
 ## Datasets
 
-All five datasets live on the HuggingFace Hub.
+All five datasets are available on the Hugging Face Hub.
 
-| Dataset | What it is | Size | License |
+| Dataset | Description | Size | License |
 |---|---|---|---|
-| [`NWeak/CBM-user-study-cub`](https://huggingface.co/datasets/NWeak/CBM-user-study-cub) | Human participant responses, CUB study | 568 / 342 / 3,420 rows (3 configs) | CC-BY-4.0 |
-| [`NWeak/CBM-user-study-emails`](https://huggingface.co/datasets/NWeak/CBM-user-study-emails) | Human participant responses, emails study | 417 / 363 / 3,552 rows (3 configs) | CC-BY-4.0 |
-| [`NWeak/cub-mirror`](https://huggingface.co/datasets/NWeak/cub-mirror) | CUB images + CLIP embeddings + official CUB labels & concepts | 4,796 / 1,198 / 5,794 | CUB research-use |
-| [`NWeak/emails-mirror`](https://huggingface.co/datasets/NWeak/emails-mirror) | Email corpus + sentence embeddings + concept/label ground truth | 1,064 / 266 / 1,000 | CC-BY-4.0 (see below) |
-| [`NWeak/emails-user-study`](https://huggingface.co/datasets/NWeak/emails-user-study) | Model concept activations + predictions for the 1,000 study emails | 1,000 | CC-BY-4.0 |
+| [`NWeak/CBM-user-study-cub`](https://huggingface.co/datasets/NWeak/CBM-user-study-cub) | Participant responses from the CUB study | 568 / 342 / 3,420 rows (3 configs) | CC-BY-4.0 |
+| [`NWeak/CBM-user-study-emails`](https://huggingface.co/datasets/NWeak/CBM-user-study-emails) | Participant responses from the email study | 417 / 363 / 3,552 rows (3 configs) | CC-BY-4.0 |
+| [`NWeak/cub-mirror`](https://huggingface.co/datasets/NWeak/cub-mirror) | CUB images, CLIP embeddings, official labels and concepts | 4,796 / 1,198 / 5,794 | CUB research-use |
+| [`NWeak/emails-mirror`](https://huggingface.co/datasets/NWeak/emails-mirror) | Email corpus, sentence embeddings, concept and label ground truth | 1,064 / 266 / 1,000 | CC-BY-4.0 (see below) |
+| [`NWeak/emails-user-study`](https://huggingface.co/datasets/NWeak/emails-user-study) | Model concept activations and predictions for the 1,000 study emails | 1,000 | CC-BY-4.0 |
 
-CUB is split across two repos because we don't own the CUB-200-2011 images:
-`cub-mirror` carries only CUB-derived content under Caltech's non-commercial
-research-use terms (citing Wah et al. 2011), while our own contribution, the
-participant responses, sits in a separate CC-BY-4.0 repo, joined back on
-`sample_idx`.
+The CUB data are split across two repositories because we do not own the original CUB-200-2011 images. The `cub-mirror` repository contains only CUB-derived data, distributed under Caltech's non-commercial research-use terms (see Wah et al., 2011). Our contribution, including the participant responses, is published separately under CC-BY-4.0. The two datasets can be joined using `sample_idx`.
 
-Neither email dataset is an original corpus. Both derive from the
-**PhishingSpamDataSet** of Toth, Bisztray and Dubniczky, redistributed under
-its CC-BY-4.0 licence. See [Acknowledgments](#acknowledgments) for what is
-theirs and what is ours.
+The email datasets are also based on an existing resource rather than an original corpus. Both derive from the **PhishingSpamDataSet** by Toth, Bisztray and Dubniczky, redistributed under its CC-BY-4.0 licence. See the [Acknowledgments](#acknowledgments) section for details on the original data and our contributions.
 
 ## Installation
 
-Requires [`uv`](https://docs.astral.sh/uv/). A GPU helps but is not required to
-run the tutorials.
+The project requires [`uv`](https://docs.astral.sh/uv/). A GPU is recommended but not necessary to run the tutorials.
 
 ```bash
 git clone git@github.com:debryu/user-study-CBMs.git
@@ -51,15 +37,16 @@ uv sync
 uv run huggingface-cli login
 ```
 
-`uv sync` creates a `.venv` with a CUDA build of PyTorch, CQA, and OpenAI's
-CLIP. No dataset download is needed, since everything is pulled from the Hub.
+Running `uv sync` creates a `.venv` environment with a CUDA-enabled build of PyTorch, CQA, and OpenAI's CLIP. There is no need to download the datasets manually, as they are loaded directly from the Hugging Face Hub.
 
 ## Using the datasets
+
+The following example shows how to load the datasets for both studies:
 
 ```python
 from datasets import load_dataset
 
-# both studies ship three curations of the same data
+# Each study includes three versions of the same data
 cub          = load_dataset("NWeak/CBM-user-study-cub",    "full",       split="test")  # 568
 cub_clean    = load_dataset("NWeak/CBM-user-study-cub",    "clean_wide", split="test")  # 342
 cub_long     = load_dataset("NWeak/CBM-user-study-cub",    "clean_long", split="test")  # 3,420
@@ -69,32 +56,21 @@ emails_clean = load_dataset("NWeak/CBM-user-study-emails", "clean_wide", split="
 emails_long  = load_dataset("NWeak/CBM-user-study-emails", "clean_long", split="test")  # 3,552
 ```
 
-**The paper analyses the `clean_wide` and `clean_long` configs**, which give
-705 participants (342 + 363) and 6,972 observations (3,420 + 3,552). The
-emails `clean_long` applies the paper's two item corrections (email 268 kept
-only in NS and LO; email 751 dropped in LO and its model answer corrected
-elsewhere); before these, it had 3,539 rows, which gave the 6,959 observations
-quoted in arXiv v1. The `full` configs keep every participant who started.
+The paper's analyses use the `clean_wide` and `clean_long` configurations. These include 705 participants in total (342 from CUB and 363 from the email study) and 6,972 observations (3,420 + 3,552).
 
-One row per participant (or, for `clean_long`, one row per
-participant-stimulus). For each of 10 stimuli it records the stimulus shown,
-the correct answer, the model's answer, the participant's answer and
-confidence, per-concept ground truth and model activations, per-concept click
-counts, time spent, number of answer changes, and time spent outside the
-browser tab. Participant IDs are sequential integers, so no identifying
-information is present.
+The email `clean_long` configuration includes two corrections made to the original data: email 268 is retained only in the NS and LO conditions, while email 751 is removed from LO and its model answer is corrected elsewhere. Before these corrections, the dataset contained 3,539 rows, corresponding to the 6,959 observations reported in arXiv version v1. The `full` configurations include all participants who started the study.
 
-Both studies use the same `ExperimentalCondition` names (`NoSupport`,
-`LabelOnly`, `NonInteractiveConcepts`, `InteractiveConcepts`), so they can be
-pooled directly.
+Each row contains data from one participant. In the `clean_long` configuration, each row instead corresponds to a participant-stimulus pair. For each of the 10 stimuli, the dataset records the stimulus presented, the correct answer, the model's prediction, and the participant's answer and confidence. It also includes the ground truth and model activations for each concept, the number of clicks on each concept, response times, the number of answer changes, and the time spent outside the browser tab.
 
-### Joining responses back to stimuli
+Participant IDs are sequential integers and do not contain identifying information.
 
-`CBM-user-study-cub` carries a `TestSampleIdx` giving the `sample_idx` into
-`cub-mirror`'s test split, so you can recover the exact image, concepts, and
-label behind any stimulus a participant saw. The wide configs have one per
-stimulus slot (`StimX_TestSampleIdx`, X = 1..10); the long config has a single
-`TestSampleIdx`. `-1` means no stimulus at that position.
+Both studies use the same `ExperimentalCondition` labels (`NoSupport`, `LabelOnly`, `NonInteractiveConcepts`, `InteractiveConcepts`), so the datasets can be combined directly.
+
+### Joining participant responses with the stimuli
+
+In the CUB participant dataset, `TestSampleIdx` identifies the corresponding `sample_idx` in the test split of `cub-mirror`. This makes it possible to retrieve the original image, concepts, and class label associated with each stimulus.
+
+The wide configurations contain one index for each stimulus position (`StimX_TestSampleIdx`, where X ranges from 1 to 10). The long configuration uses a single `TestSampleIdx` column. A value of `-1` indicates that no stimulus was presented in that position.
 
 ```python
 from datasets import load_dataset
@@ -107,153 +83,127 @@ merged = resp.merge(cub, left_on="TestSampleIdx", right_on="sample_idx")
 
 ## Running the experiments
 
-The two tutorial notebooks run the full pipeline end to end, sourcing all data
-from the Hub, with no local dataset and no preprocessing step:
+The two tutorial notebooks cover the complete experimental pipeline. Both load the required data directly from the Hugging Face Hub, so no local dataset or additional preprocessing is needed to run them.
 
 - [`cub/notebooks/tutorial.ipynb`](cub/notebooks/tutorial.ipynb)
 - [`emails/scripts/tutorial.ipynb`](emails/scripts/tutorial.ipynb)
 
-Each trains the concept classifiers and the label predictor from scratch,
-evaluates end to end, and verifies that the hand-computable linear formula
-reproduces the model's predictions exactly.
+Each notebook trains the concept classifiers and label predictor from scratch, evaluates the models end to end, and checks that the hand-computable linear formula reproduces the model predictions exactly.
 
-| Path | Purpose |
+The repository also includes the following scripts and notebooks:
+
+| Path | Description |
 |---|---|
-| `cub/notebooks/generate_data.ipynb` | Builds the CUB stimulus set used in the study |
-| `cub/notebooks/train_model.ipynb` | CUB model training and evaluation |
-| `emails/scripts/preprocessing.ipynb` | Corpus filtering, embedding, 19→6 concept merge |
-| `emails/scripts/train_concept_extractor2.ipynb` | Email model training, with regression-guard assertions |
-| `{cub,emails}/scripts/report_test_accuracy.py` | Test-set accuracy tables |
+| `cub/notebooks/generate_data.ipynb` | Generates the CUB stimuli used in the study |
+| `cub/notebooks/train_model.ipynb` | Trains and evaluates the CUB models |
+| `emails/scripts/preprocessing.ipynb` | Filters the email corpus, generates embeddings, and merges the 19 original concepts into 6 |
+| `emails/scripts/train_concept_extractor2.ipynb` | Trains the email model, including regression-guard assertions |
+| `{cub,emails}/scripts/report_test_accuracy.py` | Generates test-set accuracy tables |
 
-Preprocessing is documented in
-[`cub/cub_preprocessing.md`](cub/cub_preprocessing.md) and
-[`emails/emails_preprocessing.md`](emails/emails_preprocessing.md); dataset
-statistics in [`DATASET_STATISTICS.md`](DATASET_STATISTICS.md).
+Further details on preprocessing are available in [`cub/cub_preprocessing.md`](cub/cub_preprocessing.md) and [`emails/emails_preprocessing.md`](emails/emails_preprocessing.md). Dataset statistics are reported in [`DATASET_STATISTICS.md`](DATASET_STATISTICS.md).
 
 ## Cleaning the participant data
 
-The paper's analyses use the **cleaned** sets (342 CUB + 363 emails = 705
-participants). A participant is excluded if they were blank/incomplete, failed
-either attention check, or left the browser tab more than 3 times in total
-across the 10 stimuli (a proxy for consulting an outside tool).
+The paper's analyses use the cleaned datasets, which include 342 CUB participants and 363 email-study participants, for a total of 705.
 
-| Script | Does |
+Participants were excluded if their responses were blank or incomplete, if they failed either attention check, or if they left the browser tab more than three times across the 10 stimuli. The last criterion was used as a proxy for participants consulting external tools during the experiment.
+
+The following scripts handle the preparation and verification of the participant data:
+
+| Script | Description |
 |---|---|
-| `cub/scripts/push_user_study_to_hub.py` | Builds the three published CUB configs from the official exports: drops never-started rows, derives `TestSampleIdx` from each stimulus filename. `--dry-run` reports the tables without pushing |
-| `cub/scripts/prepare_analysis_data.py` | Derives the cleaned wide/long CUB tables from scratch. **Superseded** by the official cleaned files, but kept for provenance. Its output was verified identical to them (same 342 participants, same values) |
-| `emails/scripts/verify_participant_data.py` | Hard-assertion verification of the emails clean/full CSVs before publishing: confirms the 363 are a strict subset of the 417 and that all 54 exclusions are explained, with 0 unexplained |
+| `cub/scripts/push_user_study_to_hub.py` | Creates the three published CUB configurations from the official exports. It removes participants who never started the study and derives `TestSampleIdx` from the stimulus filenames. The `--dry-run` option prints the resulting tables without publishing them. |
+| `cub/scripts/prepare_analysis_data.py` | Recreates the cleaned wide and long CUB datasets. This script has been superseded by the official cleaned files but is kept for reference. Its output was checked against the official cleaned files and found to be identical, including all 342 participants and their responses. |
+| `emails/scripts/verify_participant_data.py` | Checks the cleaned and full email datasets before publication. It verifies that the 363 included participants are a subset of the original 417 and that all 54 exclusions are accounted for. |
 
-For CUB, attention checks pass when `AttentionCheck1` is answered `"Le Conte"`
-with confidence `1` and `AttentionCheck2` is answered `"Savannah"` with
-confidence `13` (the two extremes of the bipolar 1 to 13 scale).
+For the CUB study, the attention checks are considered successful when `AttentionCheck1` is answered with `"Le Conte"` and confidence `1`, and `AttentionCheck2` with `"Savannah"` and confidence `13`. These correspond to the two extremes of the 1–13 confidence scale.
 
-Full write-ups:
-[`emails/PARTICIPANT_DATA_REPORT.md`](emails/PARTICIPANT_DATA_REPORT.md) for
-the exclusion counts and verification procedure, and
-[`emails/DATASET_NOTES.md`](emails/DATASET_NOTES.md) for two known data-entry
-issues in the raw emails export.
+For further details, see:
+
+- [`emails/PARTICIPANT_DATA_REPORT.md`](emails/PARTICIPANT_DATA_REPORT.md), which describes the exclusion counts and verification procedure.
+- [`emails/DATASET_NOTES.md`](emails/DATASET_NOTES.md), which documents two known data-entry issues in the original email export.
 
 ## Reproducing the paper's figures and statistics
 
-[`paper_figures/`](paper_figures/README.md) rebuilds every figure and statistical test in the
-paper from the published datasets above, with no local data. It holds two code bases that give the
-same results: one folder per figure (Python for data and plots, R for the statistics), and the
-complete R analysis by Alessandro Bogani
-([@aleBogani](https://github.com/aleBogani)), `analyses_R/Analyses.R`, unchanged. **The paper's statistics
-come from R**, with **lme4 1.1-35.5** and **emmeans 1.10.4**; Python recomputes every result that
-is not from a mixed model as a check. Use these package versions: several models are singular
-fits, and with lme4 2.x their standard errors, and hence some P values, differ in the third
-decimal (for example .382 instead of .393). See
-[`paper_figures/README.md`](paper_figures/README.md) for why, and for how to install these
-versions.
+The [`paper_figures/`](paper_figures/README.md) directory contains the code needed to reproduce all figures and statistical analyses reported in the paper, using the published datasets. No local data are required.
+
+Two implementations are provided and produce the same results. The first is organized into separate folders for each figure, with Python used for data processing and plotting and R for statistical analyses. The second is Alessandro Bogani's complete R analysis, available in `paper_figures/analyses_R/Analyses.R`, which is included unchanged.
+
+The paper's statistical results are based on R, using **lme4 1.1-35.5** and **emmeans 1.10.4**. Python is used to independently recompute all results that do not rely on mixed models.
+
+It is important to use these specific package versions. Several models produce singular fits, and using lme4 2.x can lead to differences in standard errors and, consequently, some p-values. These differences can appear even in the third decimal place (for example, `.382` instead of `.393`).
+
+The [`paper_figures/README.md`](paper_figures/README.md) file explains these differences and provides instructions for installing the required versions.
 
 ## Repository layout
 
-```
-cub/                  # experiment 1: bird species identification
-├── notebooks/        # tutorial, stimulus generation, training
-├── scripts/          # encoding, publishing, cleaning, analysis
-├── metadata/cub/     # class/concept name lists (tracked)
+```text
+cub/                  # Study 2: bird species identification
+├── notebooks/        # tutorials, stimulus generation, and training
+├── scripts/          # encoding, publishing, cleaning, and analysis
+├── metadata/cub/     # class and concept name lists (tracked)
 ├── figures/
-└── data/             # datasets + generated artifacts (gitignored; on the Hub)
-emails/               # experiment 2: phishing detection, same structure
-sosci_templates/      # SoSci Survey exports + stimuli, for re-running the studies
+└── data/             # datasets and generated artifacts (gitignored; hosted on the Hub)
+
+emails/               # Study 1: phishing detection, same structure
+sosci_templates/      # SoSci Survey exports and stimuli for reproducing the studies
 power_analysis/       # pre-registration power analysis (R)
-paper_figures/        # the paper's figures and statistics (Python + R)
-pyproject.toml        # one shared uv environment for everything
+paper_figures/        # paper figures and statistical analyses (Python + R)
+pyproject.toml        # shared uv environment for the project
 ```
 
-`sosci_templates/` holds the SoSci Survey exports for both studies, so they can
-be re-run as fielded; see
-[`sosci_templates/Readme.md`](sosci_templates/Readme.md) for how to import
-them. Both that directory and `power_analysis/` are the work of Alessandro
-Bogani ([@aleBogani](https://github.com/aleBogani)).
-[`AUTHORS.md`](AUTHORS.md) records who wrote what across the repository.
+The `sosci_templates/` directory contains the SoSci Survey exports for both studies, allowing the original experiments to be reproduced as they were conducted. Instructions for importing them are available in [`sosci_templates/Readme.md`](sosci_templates/Readme.md).
+
+Both `sosci_templates/` and `power_analysis/` were created by Alessandro Bogani ([@aleBogani](https://github.com/aleBogani)). The [`AUTHORS.md`](AUTHORS.md) file provides a breakdown of the contributions to the repository.
 
 ## Acknowledgments
 
 ### Emails experiment
 
-The email corpus is **not ours**. It comes from:
+The email corpus used in this study is not an original contribution of this project. It comes from the following dataset:
 
-> Rebeka Toth, Tamas Bisztray, Richard A. Dubniczky.
-> *Constructing and Benchmarking: a Labeled Email Dataset for Text-Based
-> Phishing and Spam Detection Framework.*
-> [arXiv:2511.21448](https://arxiv.org/abs/2511.21448),
+> Rebeka Toth, Tamas Bisztray, Richard A. Dubniczky.  
+> *Constructing and Benchmarking: a Labeled Email Dataset for Text-Based Phishing and Spam Detection Framework.*  
+> [arXiv:2511.21448](https://arxiv.org/abs/2511.21448),  
 > [github.com/DataPhish/PhishingSpamDataSet](https://github.com/DataPhish/PhishingSpamDataSet)
 
-Their **PhishingSpamDataSet** (roughly 12,000 emails) supplies the messages
-themselves and their original annotations: the `Subject`, `Body`, `Sender` and
-`URL(s)` fields, the phishing/spam/legitimate `Type` label, the human vs.
-LLM-generated `Created by` flag, the upstream `Source` and `Year`, and the
-emotional-appeal and motivation annotations (`LLM detected emotion`,
-`LLM detected motivation`). It is released under CC-BY-4.0, and our
-redistribution keeps that licence and this attribution.
+The original **PhishingSpamDataSet**, which contains approximately 12,000 emails, provides the messages and their original annotations. These include the `Subject`, `Body`, `Sender`, and `URL(s)` fields; the phishing, spam, or legitimate `Type` label; the human or LLM-generated `Created by` flag; the original `Source` and `Year`; and the emotional appeal and motivation annotations (`LLM detected emotion` and `LLM detected motivation`).
 
-Our own contribution on top of it is:
+The original dataset is released under CC-BY-4.0. We retain this licence and the required attribution when redistributing the data.
 
-- the filtering down to 2,330 usable emails (English, under 400 words,
-  human-authored) and the pinned train/val/test split,
-- the sentence embeddings (`all-MiniLM-L6-v2`),
-- the merge of their 19 emotion and motivation annotations into the 6 concepts
-  the study actually measured (`concept_gts_f`),
-- the trained concept and label predictors and their outputs
-  (`NWeak/emails-user-study`),
-- and the human participant responses collected in our user study
-  (`NWeak/CBM-user-study-emails`), which are entirely ours.
+Our contributions to the email dataset include:
 
-The one place the two meet is the `FeatureN_GT` columns in the participant
-data, which are our merge of their emotion and motivation annotations. Their
-attribution requirement reaches those columns. Everything else in the
-participant data is ours.
+- Filtering the original corpus to obtain 2,330 usable emails (English-language, fewer than 400 words, and human-authored) and defining the fixed train/validation/test split.
+- Generating sentence embeddings using `all-MiniLM-L6-v2`.
+- Merging the original 19 emotion and motivation annotations into the 6 concepts used in the study (`concept_gts_f`).
+- Training the concept and label predictors and publishing their outputs in `NWeak/emails-user-study`.
+- Collecting the participant responses for our user study, published in `NWeak/CBM-user-study-emails`.
+
+The only fields in the participant data that derive from the original annotations are the `FeatureN_GT` columns, which contain our merged emotion and motivation labels. The original dataset's attribution requirements therefore also apply to these columns. All other participant data were collected or generated as part of our study.
 
 If you use the email data, please cite Toth et al. alongside this work.
 
 ### CUB experiment
 
-The images and the official class and concept annotations come from
-CUB-200-2011:
+The images and official class and concept annotations come from the CUB-200-2011 dataset:
 
-> C. Wah, S. Branson, P. Welinder, P. Perona, S. Belongie.
-> *The Caltech-UCSD Birds-200-2011 Dataset.*
+> C. Wah, S. Branson, P. Welinder, P. Perona, S. Belongie.  
+> *The Caltech-UCSD Birds-200-2011 Dataset.*  
 > Technical Report CNS-TR-2011-001, California Institute of Technology, 2011.
 
-Redistributed under Caltech's non-commercial research-use terms, in
-`NWeak/cub-mirror` only.
+The CUB-derived data are redistributed under Caltech's non-commercial research-use terms and are available in `NWeak/cub-mirror` only.
 
-Our contribution is the CLIP encoding, the concept and label predictors, the
-participant responses, and a per-image check of the six concepts on the 20
-stimuli. The six concepts (warm-coloured eyebrow, warm-coloured chest, plain
-sides, crested head, white throat, striped chest) are six of CUB's 112
-attributes, relabelled for participants. In `NWeak/CBM-user-study-cub`,
-`FeatureN_GT` is CUB's species-level value of each concept, the ground truth
-the paper uses, and `FeatureN_GT_PerImage` is our per-image check, which the
-paper does not use. The participant data are released under CC-BY-4.0; CUB
-contributes the stimulus images, which it references rather than includes,
-the species label in `CorrectAnswer`, and the species-level concept values in
-`FeatureN_GT`.
+Our contributions include the CLIP encodings, the concept and label predictors, the participant responses, and a per-image check of the six concepts on the 20 stimuli.
+
+The six concepts used in the study are warm-coloured eyebrow, warm-coloured chest, plain sides, crested head, white throat, and striped chest. They correspond to six of the 112 original CUB attributes, with labels adapted for participants.
+
+In `NWeak/CBM-user-study-cub`, `FeatureN_GT` contains the species-level values of the six concepts from the original CUB annotations. These are the ground-truth values used in the paper. `FeatureN_GT_PerImage` contains our additional per-image checks, which are not used in the paper's analyses.
+
+The participant responses are released under CC-BY-4.0. The CUB dataset provides the stimulus images (referenced rather than redistributed), the species labels in `CorrectAnswer`, and the species-level concept values in `FeatureN_GT`.
 
 ## Citation
+
+If you use this repository or the datasets in your work, please cite the paper:
 
 ```bibtex
 @misc{bogani2026cbm,
