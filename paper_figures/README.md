@@ -65,7 +65,8 @@ installation, `rstudioapi::setwd`) with plain `library()` calls, reads the CSVs 
 instead of `rio::import`, uses the retry wrapper for `glmer`, and skips the demographics block when
 those files are missing. `Analyses.R` itself also runs as is in RStudio, with the CSVs next to it.
 Besides lme4 and emmeans it needs dplyr, tidyr, gmodels, car, ordinal and effectsize.
-`sessionInfo_verification.txt` lists the exact versions used to check it.
+`sessionInfo_collaborators.txt` is the environment the co-authors ran it in for the paper, and
+`sessionInfo_verification.txt` the one used to check it here.
 `SensitivityPowerAnalysis_{Email,Image}.R` are the sensitivity power analyses (simulation with
 simr; slow), also unchanged.
 
@@ -119,7 +120,11 @@ Rscript -e 'options(repos = c(CRAN = "https://packagemanager.posit.co/cran/2024-
   install.packages(c("tidyr", "car", "effectsize", "ordinal", "gmodels"), lib = Sys.getenv("R_LIBS"))'
 ```
 
-<!-- TODO: add the collaborators' complete environment (R version and sessionInfo()) here. -->
+**The environment behind the paper.** The co-authors ran `analyses_R/Analyses.R` with R 4.4.1 on
+macOS (Apple Silicon, Accelerate BLAS), lme4 1.1-35.5, emmeans 1.10.4 and Matrix 1.7-0; the full
+`sessionInfo()` is in `analyses_R/sessionInfo_collaborators.txt`. The environment above differs in
+R (4.4.3), Matrix (1.7-2), BLAS (netlib) and platform (Linux), and still reproduces every printed
+number; `analyses_R/sessionInfo_verification.txt` lists it. What has to match is lme4 and emmeans.
 
 ## Checks
 
