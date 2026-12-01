@@ -1,8 +1,8 @@
 """Skill radar (SM) from results/radar.csv: fig_radar.{pdf,png}.
 
-Columns: studies. Top: the CBM alone, with the IC participants' edits, and with a perfect user.
-Bottom: the participants' edits against a perfect-precision and a perfect-recall user (see
-01_compute.py), perfect user as reference. All on the IC trials. Radius from RMIN[study] to 100%.
+One panel per study: the CBM alone, with the IC participants' edits, and with a perfect user, on
+the IC trials. Radius from RMIN[study] to 100%. results/radar.csv also holds the perfect-precision
+and perfect-recall users (see 01_compute.py), reported in the SM text but not plotted.
 """
 import sys
 from pathlib import Path
@@ -32,9 +32,7 @@ STYLE = {"NS": (ARM_NAME["NS"], ARM_COL["NS"], "-"), "LO": (ARM_NAME["LO"], ARM_
 SHORT = {"NS": "NS", "LO": "LO", "NIC": "NIC", "IC": "IC", "model": "Model alone",
          "model_edits": "With edits", "model_perfect": "Perfect user",
          "model_precision": "Perfect-user precision", "model_recall": "Perfect-user recall"}
-ROWS = [(["model", "model_edits"], "Model alone and with the IC participants' edits"),
-        (["model_edits", "model_precision", "model_recall", "model_perfect"],
-         "Participants' edits against perfect-user precision and recall")]
+GROUPS = ["model", "model_edits", "model_perfect"]
 RMIN = {"emails": 50, "birds": 0}    # Study 1 concepts are all >= 79%: radius from 50%
 ANG = np.r_[0.0, 2 * np.pi * np.arange(1, 7) / 7]         # task at the top, concepts clockwise
 
@@ -85,33 +83,24 @@ def task_box(ax, S, groups):
 
 def main():
     with plt.rc_context(RC):
-        fig = plt.figure(figsize=(WIDTH_IN, 6.4))
-        gs = fig.add_gridspec(2, 2, left=0.08, right=0.83, top=0.87, bottom=0.155, wspace=0.62,
-                              hspace=0.5)
-        rows = ROWS
+        fig = plt.figure(figsize=(WIDTH_IN, 3.5))
+        gs = fig.add_gridspec(1, 2, left=0.08, right=0.83, top=0.78, bottom=0.2, wspace=0.62)
         for j, study in enumerate(("emails", "birds")):
             S = R[R.Study == study].set_index("Group")
-            for i, (groups, head) in enumerate(rows):
-                ax = fig.add_subplot(gs[i, j], projection="polar")
-                base(ax, study)
-                for g in groups:
-                    draw(ax, g, S.loc[g])
-                task_box(ax, S, groups)
-                x0 = ax.get_position().x0 - 0.075
-                panel_letter(fig, ax, "abcd"[2 * i + j], x=x0, dy_pt=26)
-                tr = blended_transform_factory(fig.transFigure, ax.transAxes) + \
-                    ScaledTranslation(0, 26 / 72, fig.dpi_scale_trans)
-                fig.text(x0 + 0.03, 1, head, transform=tr, va="bottom", ha="left")
-                if i == 0:
-                    p = ax.get_position()
-                    fig.text(p.x0 + p.width * 0.75, 0.985, STUDIES[study]["title"], ha="center",
-                             va="top", fontsize=7.5, fontweight="bold")
+            ax = fig.add_subplot(gs[0, j], projection="polar")
+            base(ax, study)
+            for g in GROUPS:
+                draw(ax, g, S.loc[g])
+            task_box(ax, S, GROUPS)
+            x0 = ax.get_position().x0 - 0.075
+            panel_letter(fig, ax, "ab"[j], x=x0, dy_pt=26)
+            tr = blended_transform_factory(fig.transFigure, ax.transAxes) + \
+                ScaledTranslation(0, 26 / 72, fig.dpi_scale_trans)
+            fig.text(x0 + 0.03, 1, STUDIES[study]["title"], transform=tr, va="bottom", ha="left",
+                     fontsize=7.5, fontweight="bold")
         mk = lambda g: Line2D([], [], color=STYLE[g][1], ls=STYLE[g][2], lw=1.0, marker="o", ms=3,  # noqa: E731
                               mec="white", mew=0.4, label=STYLE[g][0])
-        order = ["model", "model_edits", "model_perfect", "model_precision", "model_recall"]
-        fig.legend(handles=[mk(g) for g in order[:3]], loc="lower center", ncol=3,
-                   bbox_to_anchor=(0.5, 0.035), handlelength=2.2, columnspacing=1.4, handletextpad=0.5)
-        fig.legend(handles=[mk(g) for g in order[3:]], loc="lower center", ncol=2,
+        fig.legend(handles=[mk(g) for g in GROUPS], loc="lower center", ncol=3,
                    bbox_to_anchor=(0.5, 0.0), handlelength=2.2, columnspacing=1.4, handletextpad=0.5)
         save(fig, HERE / "fig_radar")
     print("wrote", HERE / "fig_radar.pdf")
