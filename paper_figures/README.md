@@ -13,11 +13,16 @@ There are two R code bases, and they give the same results:
 | `analyses_R/` | the complete analysis script by Alessandro Bogani ([@aleBogani](https://github.com/aleBogani)), `Analyses.R`, unchanged, plus his sensitivity power analyses | R |
 
 `analyses_R/Analyses.R`, written by Alessandro Bogani, is the analysis the paper's statistics come from. It also covers what the
-figure folders do not: sample characteristics, confidence (ordinal mixed models) and trust
-(Kruskal-Wallis). The figure folders re-implement its models one by one (same formulas, contrasts,
+figure folders do not: sample characteristics, the five-configuration accuracy analysis (the four
+conditions plus "Team", the IC trials scored by the model's label after the participant's edits,
+with a random intercept per trial for the paired IC and Team outcomes), confidence (ordinal mixed
+models) and trust (Kruskal-Wallis). The figure folders re-implement its models one by one (same formulas, contrasts,
 optimizers and corrections) and add the analyses introduced in the revision (agreement with the
 original prediction, concept-level edits, the skill radar). On every test the two share, they
-agree to every printed digit (checked 2026-11-30 with the versions below).
+agree to every printed digit (checked 2026-11-30 with the versions below). The current
+`Analyses.R` is the version of 2026-12-14, which adds the five-configuration analysis; run with
+the versions below, it reproduces the statistics of the revised manuscript and Supplementary
+Materials.
 
 ## Data
 

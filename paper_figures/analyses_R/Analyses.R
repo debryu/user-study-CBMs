@@ -520,41 +520,248 @@ summary(
 )
 
 
-# IC vs model ----
+# ******** OPTIMAL CONFIGURATION ACCURACY ******** ----
+
+# Prepare data ----
+
+data5_Email <- bind_rows(
+  
+  dataEmail_Long |>
+    transmute(
+      ID = as.character(ID),
+      StimID = as.character(StimID),
+      ExperimentalCondition = as.character(ExperimentalCondition),
+      Accuracy = ParticipantAnswerCorrect,
+      ModelAccuracy = ModelAnswerCorrect
+    ),
+  
+  icEmail |>
+    transmute(
+      ID = as.character(ID),
+      StimID = as.character(StimID),
+      ExperimentalCondition = "Team",
+      Accuracy = ModelAnswerCorrect_Revised,
+      ModelAccuracy = ModelAnswerCorrect
+    )
+  
+) |>
+  mutate(
+    ID = factor(ID),
+    StimID = factor(StimID),
+    
+    ExperimentalCondition = factor(
+      ExperimentalCondition,
+      levels = c(
+        "NoSupport",
+        "LabelOnly",
+        "NonInteractiveConcepts",
+        "InteractiveConcepts",
+        "Team"
+      )
+    ),
+    
+    # Assumes each item appears once per participant
+    # IC human and team outcomes share this identifier
+    TrialID = interaction(ID, StimID, drop = TRUE)
+  )
+
+
+data5_Image <- bind_rows(
+  
+  dataImage_Long |>
+    transmute(
+      ID = as.character(ID),
+      StimID = as.character(StimID),
+      ExperimentalCondition = as.character(ExperimentalCondition),
+      Accuracy = ParticipantAnswerCorrect,
+      ModelAccuracy = ModelAnswerCorrect
+    ),
+  
+  icImage |>
+    transmute(
+      ID = as.character(ID),
+      StimID = as.character(StimID),
+      ExperimentalCondition = "Team",
+      Accuracy = ModelAnswerCorrect_Revised,
+      ModelAccuracy = ModelAnswerCorrect
+    )
+  
+) |>
+  mutate(
+    ID = factor(ID),
+    StimID = factor(StimID),
+    
+    ExperimentalCondition = factor(
+      ExperimentalCondition,
+      levels = c(
+        "NoSupport",
+        "LabelOnly",
+        "NonInteractiveConcepts",
+        "InteractiveConcepts",
+        "Team"
+      )
+    ),
+    
+    # Assumes each item appears once per participant
+    # IC human and team outcomes share this identifier
+    TrialID = interaction(ID, StimID, drop = TRUE)
+  )
+
+
+# Comparison with accuracy of the model ----
 
 # Emails experiment
+ParticipantsvsModel_Email <- data5_Email |>
+  group_by(ID, ExperimentalCondition) |>
+  summarise(
+    Model = mean(ModelAccuracy == 1),
+    Participant = mean(Accuracy == 1),
+  )
 
-ICvsModel_Email <- icEmail |> 
-  group_by(ID) |> 
-  summarise(ParticipantAccuracy = mean(ParticipantAnswerCorrect),
-            ModelAccuracy = mean(ModelAnswerCorrect_Revised))
+ParticipantsvsModel_Email |> 
+  group_by(ExperimentalCondition) |> 
+  summarise(
+    M = mean(Participant),
+    SD = sd(Participant),
+    MMod = mean(Model),
+    SDMod = sd(Model)
+  )
 
-ICvsModel_Email |> 
-  summarise(MeanParticipant = mean(ParticipantAccuracy),
-            SDParticipant = sd(ParticipantAccuracy),
-            MeanModel = mean(ModelAccuracy),
-            SDModel = sd(ModelAccuracy))
+NSEmail <- ParticipantsvsModel_Email |> filter(ExperimentalCondition == "NoSupport") |> droplevels() |> 
+  with(t.test(Model, Participant, paired = TRUE))
+NSDEmail<- ParticipantsvsModel_Email |> filter(ExperimentalCondition == "NoSupport") |> droplevels() |> 
+  with(effectsize::cohens_d(Model, Participant, paired = TRUE))
 
-t.test(ICvsModel_Email$ModelAccuracy, ICvsModel_Email$ParticipantAccuracy, paired = TRUE)
-effectsize::cohens_d(ICvsModel_Email$ModelAccuracy, ICvsModel_Email$ParticipantAccuracy, paired = TRUE)
+LOEmail <- ParticipantsvsModel_Email |> filter(ExperimentalCondition == "LabelOnly") |> droplevels() |> 
+  with(t.test(Model, Participant, paired = TRUE))
+LODEmail<- ParticipantsvsModel_Email |> filter(ExperimentalCondition == "LabelOnly") |> droplevels() |> 
+  with(effectsize::cohens_d(Model, Participant, paired = TRUE))
+
+NICEmail <- ParticipantsvsModel_Email |> filter(ExperimentalCondition == "NonInteractiveConcepts") |> droplevels() |> 
+  with(t.test(Model, Participant, paired = TRUE))
+NICDEmail<- ParticipantsvsModel_Email |> filter(ExperimentalCondition == "NonInteractiveConcepts") |> droplevels() |> 
+  with(effectsize::cohens_d(Model, Participant, paired = TRUE))
+
+ICEmail <- ParticipantsvsModel_Email |> filter(ExperimentalCondition == "InteractiveConcepts") |> droplevels() |> 
+  with(t.test(Model, Participant, paired = TRUE))
+ICDEmail<- ParticipantsvsModel_Email |> filter(ExperimentalCondition == "InteractiveConcepts") |> droplevels() |> 
+  with(effectsize::cohens_d(Model, Participant, paired = TRUE))
+
+TeamEmail <- ParticipantsvsModel_Email |> filter(ExperimentalCondition == "Team") |> droplevels() |> 
+  with(t.test(Model, Participant, paired = TRUE))
+TeamDEmail<- ParticipantsvsModel_Email |> filter(ExperimentalCondition == "Team") |> droplevels() |> 
+  with(effectsize::cohens_d(Model, Participant, paired = TRUE))
+
+p.adjust(c(NSEmail$p.value,
+           LOEmail$p.value,
+           NICEmail$p.value,
+           ICEmail$p.value,
+           TeamEmail$p.value), method = "bonferroni")
 
 
 # Images experiment
+ParticipantsvsModel_Image <- data5_Image |>
+  group_by(ID, ExperimentalCondition) |>
+  summarise(
+    Model = mean(ModelAccuracy == 1),
+    Participant = mean(Accuracy == 1),
+  )
 
-ICvsModel_Image <- icImage |> 
-  group_by(ID) |> 
-  summarise(ParticipantAccuracy = mean(ParticipantAnswerCorrect),
-            ModelAccuracy = mean(ModelAnswerCorrect_Revised))
+ParticipantsvsModel_Image |> 
+  group_by(ExperimentalCondition) |> 
+  summarise(
+    MPart = mean(Participant),
+    SDPart = sd(Participant),
+    MMod = mean(Model),
+    SDMod = sd(Model)
+  )
 
-ICvsModel_Image |> 
-  summarise(MeanParticipant = mean(ParticipantAccuracy),
-            SDParticipant = sd(ParticipantAccuracy),
-            MeanModel = mean(ModelAccuracy),
-            SDModel = sd(ModelAccuracy))
+NSImage <- ParticipantsvsModel_Image |> filter(ExperimentalCondition == "NoSupport") |> droplevels() |> 
+  with(t.test(Model, Participant, paired = TRUE))
+NSDImage<- ParticipantsvsModel_Image |> filter(ExperimentalCondition == "NoSupport") |> droplevels() |> 
+  with(effectsize::cohens_d(Model, Participant, paired = TRUE))
 
-t.test(ICvsModel_Image$ModelAccuracy, ICvsModel_Image$ParticipantAccuracy, paired = TRUE)
-effectsize::cohens_d(ICvsModel_Image$ModelAccuracy, ICvsModel_Image$ParticipantAccuracy, paired = TRUE)
+LOImage <- ParticipantsvsModel_Image |> filter(ExperimentalCondition == "LabelOnly") |> droplevels() |> 
+  with(t.test(Model, Participant, paired = TRUE))
+LODImage<- ParticipantsvsModel_Image |> filter(ExperimentalCondition == "LabelOnly") |> droplevels() |> 
+  with(effectsize::cohens_d(Model, Participant, paired = TRUE))
 
+NICImage <- ParticipantsvsModel_Image |> filter(ExperimentalCondition == "NonInteractiveConcepts") |> droplevels() |> 
+  with(t.test(Model, Participant, paired = TRUE))
+NICDImage<- ParticipantsvsModel_Image |> filter(ExperimentalCondition == "NonInteractiveConcepts") |> droplevels() |> 
+  with(effectsize::cohens_d(Model, Participant, paired = TRUE))
+
+ICImage <- ParticipantsvsModel_Image |> filter(ExperimentalCondition == "InteractiveConcepts") |> droplevels() |> 
+  with(t.test(Model, Participant, paired = TRUE))
+ICDImage<- ParticipantsvsModel_Image |> filter(ExperimentalCondition == "InteractiveConcepts") |> droplevels() |> 
+  with(effectsize::cohens_d(Model, Participant, paired = TRUE))
+
+TeamImage <- ParticipantsvsModel_Image |> filter(ExperimentalCondition == "Team") |> droplevels() |> 
+  with(t.test(Model, Participant, paired = TRUE))
+TeamDImage<- ParticipantsvsModel_Image |> filter(ExperimentalCondition == "Team") |> droplevels() |> 
+  with(effectsize::cohens_d(Model, Participant, paired = TRUE))
+
+p.adjust(c(NSImage$p.value,
+           LOImage$p.value,
+           NICImage$p.value,
+           ICImage$p.value,
+           TeamImage$p.value), method = "bonferroni")
+
+
+
+# Comparison between conditions ----
+
+# Emails experiment
+data5_Email$ExperimentalCondition = as.factor(data5_Email$ExperimentalCondition)
+contrasts(data5_Email$ExperimentalCondition) = contr.sum(5)/2
+
+glmmEmail <- glmer(Accuracy ~ ExperimentalCondition + (1 | ID) + (1 | StimID) + (1 | TrialID),
+                   data = data5_Email,
+                   family = binomial(link="logit"),
+                   control = glmerControl(optimizer = "bobyqa"),
+                   nAGQ = 1)
+
+summary(glmmEmail)
+Anova(glmmEmail, type = "III")
+exp(fixef(glmmEmail))
+exp(confint.merMod(glmmEmail, method = "Wald"))
+
+# Comparison of the four conditions with one another
+comparisonsEmail <- emmeans(glmmEmail, pairwise~ExperimentalCondition, type = "response", adjust = "bonferroni")
+
+summary(
+  comparisonsEmail$contrasts,
+  infer = c(TRUE, TRUE),  # confidence intervals and tests
+  type = "response",
+  level = 0.95,
+  adjust = "bonferroni"
+)
+
+
+# Images experiment
+data5_Image$ExperimentalCondition = as.factor(data5_Image$ExperimentalCondition)
+contrasts(data5_Image$ExperimentalCondition) = contr.sum(5)/2
+
+glmmImage <- glmer(Accuracy ~ ExperimentalCondition + (1 | ID) + (1 | StimID) + (1 | TrialID),
+                   data = data5_Image,
+                   family = binomial(link="logit"),
+                   control = glmerControl(optimizer = "bobyqa"),
+                   nAGQ = 1)
+
+summary(glmmImage)
+Anova(glmmImage, type = "III")
+exp(fixef(glmmImage))
+exp(confint.merMod(glmmImage, method = "Wald"))
+
+comparisonsImage <- emmeans(glmmImage, pairwise~ExperimentalCondition, type = "response", adjust = "bonferroni")
+
+summary(
+  comparisonsImage$contrasts,
+  infer = c(TRUE, TRUE),  # confidence intervals and tests
+  type = "response",
+  level = 0.95,
+  adjust = "bonferroni"
+)
 
 
 
@@ -1138,15 +1345,4 @@ dataImage_WithoutNoSupport |>
   )
 
 kruskal.test(TrustIndex ~ ExperimentalCondition, data = dataImage_WithoutNoSupport)
-
-
-
-
-
-
-
-
-
-
-
 

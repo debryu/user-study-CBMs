@@ -32,7 +32,9 @@ target sample size.
 statistic the paper reports comes from his R scripts, included here unchanged.
 
 - `Analyses.R`, the complete analysis of both studies: sample characteristics,
-  mixed-effects models of accuracy, agreement and interventions, trial-type
+  mixed-effects models of accuracy (including the five-configuration analysis in
+  which participants correct the concepts and the model makes the final
+  prediction), agreement and interventions, trial-type
   comparisons, the perfect-user benchmark, confidence and trust
 - `SensitivityPowerAnalysis_Email.R`, `SensitivityPowerAnalysis_Image.R`, the
   sensitivity power analyses
