@@ -1,5 +1,13 @@
 # Asymmetric benefits of human-AI collaboration with Concept Bottleneck Models
 
+[![arXiv](https://img.shields.io/badge/arXiv-2608.25581-b31b1b.svg?logo=arxiv)](https://arxiv.org/abs/2608.25581)
+[![Dataset: CUB study](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-CBM--user--study--cub-yellow)](https://huggingface.co/datasets/NWeak/CBM-user-study-cub)
+[![Dataset: email study](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-CBM--user--study--emails-yellow)](https://huggingface.co/datasets/NWeak/CBM-user-study-emails)
+
+<p align="center">
+  <img src="docs/overview.png" alt="A Concept Bottleneck Model predicts concepts from a bird image and then a label; a user corrects a wrongly predicted concept and the label is updated" width="100%">
+</p>
+
 Official repository for the paper:
 
 **[Asymmetric benefits of human-AI collaboration with Concept Bottleneck Models](https://arxiv.org/abs/2608.25581)** (arXiv:2608.25581).
