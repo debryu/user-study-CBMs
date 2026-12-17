@@ -64,8 +64,7 @@ source dataset.
 
 ## Citation
 
-Produced for **[Are Concept Bottleneck Models Effective as Decision-Support
-Systems?](https://arxiv.org/abs/2608.25581)** (arXiv:2608.25581) -- Bogani,
+Produced for **[Asymmetric benefits of human-AI collaboration with Concept Bottleneck Models](https://arxiv.org/abs/2608.25581)** (arXiv:2608.25581) -- Bogani,
 Debole, Marconato, Pugnana, Tentori, Passerini. Code:
 [github.com/debryu/user-study-CBMs](https://github.com/debryu/user-study-CBMs).
 """
