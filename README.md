@@ -1,12 +1,12 @@
-# Are Concept Bottleneck Models Effective as Decision-Support Systems?
+# Asymmetric benefits of human-AI collaboration with Concept Bottleneck Models
 
 Official repository for the paper:
 
-**[Are Concept Bottleneck Models Effective as Decision-Support Systems?](https://arxiv.org/abs/2608.25581)** (arXiv:2608.25581).
+**[Asymmetric benefits of human-AI collaboration with Concept Bottleneck Models](https://arxiv.org/abs/2608.25581)** (arXiv:2608.25581).
 
 Alessandro Bogani, Nicola Debole, Emanuele Marconato, Andrea Pugnana, Katya Tentori, Andrea Passerini
 
-> Concept Bottleneck Models (CBMs) are interpretable neural networks that predict from human-understandable concepts, allowing users to inspect and intervene on them. Whether this enables effective human–AI collaboration remains largely untested. In two studies (N = 705) on email and bird-image classification, we disentangle the effects of AI support, concept explanations and concept interventions. Users' interventions significantly improve model accuracy. However, CBM support improves users' accuracy only relative to unaided performance, with no significant advantage over label-only support. Users who can intervene on concepts tend to accept incorrect predictions resulting from their own interventions, particularly when an intervention leaves a misclassification unresolved or introduces one. These findings show that improving the model and improving the human are distinct goals of human–AI collaboration, and motivate approaches designed to promote appropriate reliance on CBM predictions.
+> Concept Bottleneck Models (CBMs) are interpretable neural networks that make predictions based on human-understandable concepts, allowing users to inspect and intervene on them. Although designed to support human-AI collaboration, their effectiveness in doing so remains largely untested. In two studies (N = 705) on email and bird-image classification tasks, we disentangle the effects of AI support, concept explanations, and interventions. In both studies, participants' concept interventions significantly improved model accuracy. When users made the final decision, however, CBM support did not significantly outperform the original model. Only a reconstructed configuration in which users modified the concepts and the model made the final prediction consistently outperformed both unaided users and the original model. These findings highlight that improving model and user accuracy are distinct goals that may require different approaches. They also suggest that effective human-AI collaboration may depend on designing decision architectures that leverage the respective strengths of users and models.
 
 This repository contains the code for both experiments: bird species identification (CUB) and phishing email detection. It also provides access to all the datasets collected and used in the studies, including participants' responses.
 
@@ -207,7 +207,7 @@ If you use this repository or the datasets in your work, please cite the paper:
 
 ```bibtex
 @misc{bogani2026cbm,
-  title  = {Are Concept Bottleneck Models Effective as Decision-Support Systems?},
+  title  = {Asymmetric benefits of human-AI collaboration with Concept Bottleneck Models},
   author = {Bogani, Alessandro and Debole, Nicola and Marconato, Emanuele
             and Pugnana, Andrea and Tentori, Katya and Passerini, Andrea},
   year   = {2026},
